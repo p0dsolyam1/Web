@@ -1,24 +1,30 @@
-import { addStudentDb, getStudentsDb } from "@/db/studentDb";
-// import CreateStudentDto from "@/dto/CreateStudentDto";
-import StudentInterface from "@/types/StudentInterface";
+import { dbInit } from '@/db/AppDataSource';
+import { studentService } from '@/services/StudentService';
+import { type NextRequest } from 'next/server';
 
 export async function GET(): Promise<Response> {
-  const students = await getStudentsDb();
+  await dbInit();
+  const students = await studentService.getStudents();
 
   return new Response(JSON.stringify(students), {
     headers: {
-      "Content-Type": "application/json",
+      'Content-Type': 'application/json',
     },
   });
-}
+};
 
-export async function POST(request: Request): Promise<Response> {
-  const dto: StudentInterface = await request.json();
-  const student = await addStudentDb({...dto, contacts: ''});
+export async function POST(req: NextRequest): Promise<Response> {
+  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+  // @ts-ignore
+  const student = await req.json();
+  delete student['id'];
+  const newStudent = await studentService.addStudent(student);
 
-  return new Response(JSON.stringify(student), {
+  console.log(newStudent);
+  return new Response(JSON.stringify(newStudent), {
+    status: 201,
     headers: {
-      "Content-Type": "application/json",
+      'Content-Type': 'application/json',
     },
   });
-}
+};
